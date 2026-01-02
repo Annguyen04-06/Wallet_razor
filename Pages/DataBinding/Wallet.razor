@@ -1,0 +1,254 @@
+@page "/Wallet"
+@using web_blazor_server.Models
+@using web_blazor_server.Components.Wallet
+
+<div class="wallet-page">
+    <div class="container py-5">
+        <MyWallet Balance="@balance" 
+                  OnDeposit="OpenDepositModal" 
+                  OnWithdraw="OpenWithdrawModal" />
+        
+        <div class="transaction-history">
+            <h3 class="history-title">Transaction History</h3>
+            @if (transactions.Count == 0)
+            {
+                <div class="no-transactions">
+                    <p>No transactions yet.</p>
+                </div>
+            }
+            else
+            {
+                <div class="transaction-list">
+                    @foreach (var transaction in transactions.OrderByDescending(t => t.TransactionDate))
+                    {
+                        <div class="transaction-item @(transaction.Type == "Deposit" ? "deposit" : "withdraw")">
+                            <div class="transaction-info">
+                                <span class="transaction-type">@transaction.Type</span>
+                                <span class="transaction-amount">$@transaction.Amount.ToString("F2")</span>
+                            </div>
+                            <div class="transaction-right">
+                                <div class="transaction-date">
+                                    @transaction.TransactionDate.ToString("dd MMM h:mmtt", 
+                                        new System.Globalization.CultureInfo("en-US"))
+                                </div>
+                                <button class="btn-delete" @onclick="() => DeleteTransaction(transaction)" title="Delete transaction">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <ModalWallet ShowModal="@showDepositModal" 
+                 ModalTitle="Deposit Money" 
+                 OnSubmit="HandleDeposit" 
+                 OnClose="CloseDepositModal"
+                 CurrentBalance="@balance"
+                 IsWithdraw="false" />
+
+    <ModalWallet ShowModal="@showWithdrawModal" 
+                 ModalTitle="Withdraw Money" 
+                 OnSubmit="HandleWithdraw" 
+                 OnClose="CloseWithdrawModal"
+                 CurrentBalance="@balance"
+                 IsWithdraw="true" />
+</div>
+
+<style>
+    .wallet-page {
+        background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+        min-height: calc(100vh - 200px);
+        padding: 20px 0;
+    }
+
+    .transaction-history {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .history-title {
+        color: #ffffff;
+        font-size: 24px;
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+
+    .no-transactions {
+        text-align: center;
+        padding: 40px;
+        color: #ffffff;
+        opacity: 0.6;
+    }
+
+    .transaction-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .transaction-item {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        padding: 18px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .transaction-item:hover {
+        transform: translateX(5px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .transaction-item.deposit {
+        background: rgba(40, 167, 69, 0.2);
+        border-left: 4px solid #28a745;
+    }
+
+    .transaction-item.withdraw {
+        background: rgba(220, 53, 69, 0.2);
+        border-left: 4px solid #dc3545;
+    }
+
+    .transaction-info {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .transaction-type {
+        color: #ffffff;
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .transaction-amount {
+        color: #ffffff;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .transaction-right {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .transaction-date {
+        color: #ffffff;
+        font-size: 14px;
+        opacity: 0.8;
+    }
+
+    .btn-delete {
+        background: rgba(220, 53, 69, 0.3);
+        border: 1px solid rgba(220, 53, 69, 0.5);
+        color: #ffffff;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 14px;
+    }
+
+    .btn-delete:hover {
+        background: rgba(220, 53, 69, 0.6);
+        border-color: #dc3545;
+        transform: scale(1.05);
+    }
+
+    .btn-delete i {
+        pointer-events: none;
+    }
+</style>
+
+@code {
+    private decimal balance = 0;
+    private List<Transaction> transactions = new();
+    private bool showDepositModal = false;
+    private bool showWithdrawModal = false;
+    private int transactionIdCounter = 1;
+
+    protected override void OnInitialized()
+    {
+        // Initialize with some sample data if needed
+        // Or start with empty wallet
+    }
+
+    private void OpenDepositModal()
+    {
+        showDepositModal = true;
+    }
+
+    private void CloseDepositModal()
+    {
+        showDepositModal = false;
+    }
+
+    private void OpenWithdrawModal()
+    {
+        showWithdrawModal = true;
+    }
+
+    private void CloseWithdrawModal()
+    {
+        showWithdrawModal = false;
+    }
+
+    private void HandleDeposit(decimal amount)
+    {
+        if (amount > 0)
+        {
+            balance += amount;
+            transactions.Add(new Transaction
+            {
+                Id = transactionIdCounter++,
+                Type = "Deposit",
+                Amount = amount,
+                TransactionDate = DateTime.Now
+            });
+            StateHasChanged();
+        }
+    }
+
+    private void HandleWithdraw(decimal amount)
+    {
+        // Validation is done in ModalWallet component
+        if (amount > 0 && amount <= balance)
+        {
+            balance -= amount;
+            transactions.Add(new Transaction
+            {
+                Id = transactionIdCounter++,
+                Type = "Withdraw",
+                Amount = amount,
+                TransactionDate = DateTime.Now
+            });
+            StateHasChanged();
+        }
+    }
+
+    private void DeleteTransaction(Transaction transaction)
+    {
+        // Cập nhật lại balance khi xóa giao dịch
+        if (transaction.Type == "Deposit")
+        {
+            balance -= transaction.Amount;
+        }
+        else if (transaction.Type == "Withdraw")
+        {
+            balance += transaction.Amount;
+        }
+
+        // Xóa giao dịch khỏi danh sách
+        transactions.Remove(transaction);
+        StateHasChanged();
+    }
+}
+

@@ -1,0 +1,120 @@
+@using web_blazor_server.Models
+
+<div class="wallet-container">
+    <div class="wallet-header">
+        <h2 class="wallet-title">My Wallet</h2>
+        <div class="balance-display">
+            <div class="balance-amount">$@Balance.ToString("F2")</div>
+            <div class="balance-label">Total balance</div>
+        </div>
+    </div>
+    
+    <div class="wallet-actions">
+        <button class="btn-deposit" @onclick="OnDepositClick">
+            Deposit
+        </button>
+        <button class="btn-withdraw" @onclick="OnWithdrawClick">
+            Withdraw
+        </button>
+    </div>
+</div>
+
+<style>
+    .wallet-container {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        border-radius: 15px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .wallet-header {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .wallet-title {
+        color: #ffffff;
+        font-size: 28px;
+        font-weight: 600;
+        margin-bottom: 20px;
+    }
+
+    .balance-display {
+        margin-top: 15px;
+    }
+
+    .balance-amount {
+        color: #ffd700;
+        font-size: 48px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .balance-label {
+        color: #ffffff;
+        font-size: 16px;
+        opacity: 0.8;
+    }
+
+    .wallet-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 25px;
+    }
+
+    .btn-deposit, .btn-withdraw {
+        padding: 12px 40px;
+        font-size: 16px;
+        font-weight: 600;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-deposit {
+        background-color: #28a745;
+        color: #ffffff;
+    }
+
+    .btn-deposit:hover {
+        background-color: #218838;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+    }
+
+    .btn-withdraw {
+        background-color: #dc3545;
+        color: #ffffff;
+    }
+
+    .btn-withdraw:hover {
+        background-color: #c82333;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+    }
+</style>
+
+@code {
+    [Parameter]
+    public decimal Balance { get; set; }
+
+    [Parameter]
+    public EventCallback OnDeposit { get; set; }
+
+    [Parameter]
+    public EventCallback OnWithdraw { get; set; }
+
+    private void OnDepositClick()
+    {
+        OnDeposit.InvokeAsync();
+    }
+
+    private void OnWithdrawClick()
+    {
+        OnWithdraw.InvokeAsync();
+    }
+}
+

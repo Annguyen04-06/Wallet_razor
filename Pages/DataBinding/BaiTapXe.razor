@@ -1,0 +1,47 @@
+@page "/BaiTapXe"
+<div class="container mt-5">
+    <div class="row align-items-center">
+        @* Hình xe bên trái *@
+        <div class="col-md-6 text-center">
+            <img src="/products/@(mauXe)-car.jpg" alt="Car" class="img-fluid" style="max-width: 500px;" />
+        </div>
+        
+        @* Các button bên phải *@
+        <div class="col-md-6">
+            <div class="d-flex flex-column gap-3">
+                <button @onclick="() => DoiMauXe(mauRed)" 
+                        class="btn text-white fw-bold" 
+                        style="background-color: #dc3545; padding: 15px 30px; font-size: 18px; border: none;">
+                    Red color
+                </button>
+                
+                <button @onclick="() => DoiMauXe(mauSilver)" 
+                        class="btn text-white fw-bold" 
+                        style="background-color: #6c757d; padding: 15px 30px; font-size: 18px; border: none;">
+                    Silver color
+                </button>
+                
+                <button @onclick="() => DoiMauXe(mauBlack)" 
+                        class="btn text-white fw-bold" 
+                        style="background-color: #000000; padding: 15px 30px; font-size: 18px; border: none;">
+                    Black color
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@code {
+    public string mauXe = "black";
+    
+    private string mauRed = "red";
+    private string mauSilver = "silver";
+    private string mauBlack = "black";
+
+    // Hàm đổi màu xe khi click button
+    void DoiMauXe(string mau)
+    {
+        mauXe = mau; 
+    }
+}

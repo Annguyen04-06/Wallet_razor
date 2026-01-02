@@ -1,0 +1,144 @@
+@page "/CustomerContactForm"
+@using System.ComponentModel.DataAnnotations
+
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm" style="border-radius: 10px;">
+                <div class="card-body p-4">
+                    <h2 class="card-title mb-4 fw-bold">Customer Contact Form</h2>
+                    
+                    <EditForm Model="@contactModel" OnValidSubmit="HandleValidSubmit">
+                        <DataAnnotationsValidator />
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Full Name *</label>
+                            <InputText @bind-Value="contactModel.FullName" class="form-control" placeholder="Enter your full name" />
+                            <ValidationMessage For="@(() => contactModel.FullName)" class="text-danger small" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Email *</label>
+                            <InputText @bind-Value="contactModel.Email" class="form-control" placeholder="Enter your email" />
+                            <ValidationMessage For="@(() => contactModel.Email)" class="text-danger small" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Phone Number *</label>
+                            <InputText @bind-Value="contactModel.PhoneNumber" class="form-control" placeholder="Enter your phone number" />
+                            <ValidationMessage For="@(() => contactModel.PhoneNumber)" class="text-danger small" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Address</label>
+                            <InputText @bind-Value="contactModel.Address" class="form-control" placeholder="Enter your address" />
+                            <ValidationMessage For="@(() => contactModel.Address)" class="text-danger small" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Message *</label>
+                            <InputTextArea @bind-Value="contactModel.Message" class="form-control" rows="4" placeholder="Enter your message" />
+                            <ValidationMessage For="@(() => contactModel.Message)" class="text-danger small" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Select Service *</label>
+                            <InputSelect @bind-Value="contactModel.SelectedService" class="form-select">
+                                <option value="">Choose...</option>
+                                <option value="Web Development">Web Development</option>
+                                <option value="Mobile Development">Mobile Development</option>
+                                <option value="Consulting">Consulting</option>
+                                <option value="Support">Support</option>
+                            </InputSelect>
+                            <ValidationMessage For="@(() => contactModel.SelectedService)" class="text-danger small" />
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <InputCheckbox @bind-Value="contactModel.AgreeToTerms" class="form-check-input" id="termsCheckbox" />
+                                <label class="form-check-label" for="termsCheckbox">
+                                    I agree to the terms and conditions
+                                </label>
+                            </div>
+                            <ValidationMessage For="@(() => contactModel.AgreeToTerms)" class="text-danger small" />
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">Submit</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ContactModel contactModel = new ContactModel();
+
+    private void HandleValidSubmit()
+    {
+    }
+
+    public class ContactModel
+    {
+        [Required(ErrorMessage = "Full name is required.")]
+        [MinLength(3, ErrorMessage = "Full name must be at least 3 characters long.")]
+        public string FullName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Email is required.")]
+        [EmailAddress(ErrorMessage = "Please enter a valid email address.")]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Phone number is required.")]
+        [RegularExpression(@"^\d{10,12}$", ErrorMessage = "Phone number must be 10-12 digits.")]
+        public string PhoneNumber { get; set; } = string.Empty;
+
+        [MinLength(5, ErrorMessage = "Address must be at least 5 characters long.")]
+        public string? Address { get; set; }
+
+        [Required(ErrorMessage = "Message is required.")]
+        [MinLength(10, ErrorMessage = "Message must be at least 10 characters long.")]
+        public string Message { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Please select a service.")]
+        [NotEqual("", ErrorMessage = "Please select a service.")]
+        public string SelectedService { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "You must agree before submitting.")]
+        [MustBeTrue(ErrorMessage = "You must agree before submitting.")]
+        public bool AgreeToTerms { get; set; } = false;
+    }
+
+    public class NotEqualAttribute : ValidationAttribute
+    {
+        private readonly string _value;
+
+        public NotEqualAttribute(string value)
+        {
+            _value = value;
+        }
+
+        protected override ValidationResult? IsValid(object? value, ValidationContext validationContext)
+        {
+            if (value?.ToString() == _value || string.IsNullOrWhiteSpace(value?.ToString()))
+            {
+                return new ValidationResult(ErrorMessage);
+            }
+            return ValidationResult.Success;
+        }
+    }
+
+    public class MustBeTrueAttribute : ValidationAttribute
+    {
+        public override bool IsValid(object? value)
+        {
+            if (value is bool boolValue)
+            {
+                return boolValue;
+            }
+            return false;
+        }
+    }
+}
+
